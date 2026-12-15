@@ -46,17 +46,21 @@
   .cek button { border: 1px solid rgba(200,30,30,.25); background: rgba(254,226,226,.85); color: #991b1b; border-radius: 20px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
-  .kartu { --w: #94a3b8; border-radius: 20px; padding: 13px 14px; border-top: 5px solid var(--w); font-size: 13px; line-height: 1.4; scroll-margin: 16px; min-width: 0; overflow-wrap: anywhere; }
-  .kartu h3 { margin: 0 0 6px; font-size: 14px; font-weight: 800; }
-  .pil { display: inline-block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; border-radius: 20px; padding: 3px 9px; background: var(--w); color: #fff; margin-bottom: 8px; }
-  .nama { display: block; font-size: 13.5px; font-weight: 800; }
-  .kecil { display: block; font-size: 12px; color: var(--teks2); font-weight: 600; margin-top: 3px; }
-  .kartu button { margin-top: 10px; border: 0; border-radius: 12px; padding: 7px 14px; cursor: pointer; font-size: 12px; font-weight: 700; background: var(--biru); color: #fff; }
-  .abu { --w: #94a3b8; }
-  .biru { --w: #1558D6; background: rgba(219,234,254,.72); }
-  .kuning { --w: #d99a06; background: rgba(254,243,199,.78); }
-  .hijau { --w: #16a34a; background: rgba(220,252,231,.75); }
-  .merah { --w: #dc2626; background: rgba(254,226,226,.75); }
+  .kartu { border-radius: 20px; padding: 16px 12px; min-height: 150px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    font-size: 13px; line-height: 1.4; scroll-margin: 16px; min-width: 0; overflow-wrap: anywhere; color: #fff; border: 1px solid rgba(255,255,255,.35);
+    box-shadow: 0 10px 24px rgba(0,35,71,.16), inset 0 1px 0 rgba(255,255,255,.3); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .kartu h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+  .pil { display: inline-block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; border-radius: 20px; padding: 3px 10px; background: rgba(255,255,255,.24); margin-bottom: 8px; }
+  .nama { display: block; font-size: 14px; font-weight: 800; }
+  .kecil { display: block; font-size: 12px; font-weight: 600; opacity: .92; margin-top: 3px; }
+  .kartu button { margin-top: 10px; border: 0; border-radius: 12px; padding: 7px 14px; cursor: pointer; font-size: 12px; font-weight: 700; background: #fff; color: var(--navy); }
+  .abu { background: #e6edf7; color: #5b6b82; }
+  .abu .pil { background: rgba(0,35,71,.09); }
+  .biru { background: #1558D6; }
+  .kuning { background: #f7c325; color: var(--navy); }
+  .kuning .pil { background: rgba(0,35,71,.13); }
+  .hijau { background: #178a43; }
+  .merah { background: #c92a2a; }
 
   .filter { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; padding: 14px; border-radius: 20px; }
   .filter label { font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px; }
@@ -99,8 +103,8 @@
     #tgl { font-size: 11px; }
     .btn-piket { padding: 10px 13px; font-size: 13px; }
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-    .kartu { padding: 11px; border-radius: 16px; font-size: 12px; }
-    .kartu h3 { font-size: 12.5px; }
+    .kartu { padding: 12px 8px; border-radius: 16px; font-size: 12px; }
+    .kartu h3 { font-size: 13px; }
     .nama { font-size: 12.5px; }
     .filter > div { flex: 1; min-width: 130px; }
     .filter select, .filter input { width: 100%; }
