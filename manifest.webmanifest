@@ -1,0 +1,24 @@
+{
+  "name": "Monitoring Absen Guru MBS",
+  "short_name": "Monitor Absen",
+  "description": "Monitoring kehadiran guru Malika Islamic Boarding School",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8FCFF",
+  "theme_color": "#0864F5",
+  "icons": [
+    {
+      "src": "icons/monitor-128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
