@@ -115,7 +115,7 @@ async function muatData() {
   try {
     const pertama = !data;
     data = await ambil('action=getInitData');
-    $('piket').textContent = data.piketHariIni.length ? 'Piket hari ini: ' + data.piketHariIni.join(', ') : '';
+    $('piket').textContent = !data.libur && data.piketHariIni.length ? 'Piket hari ini: ' + data.piketHariIni.join(', ') : '';
     if (pertama) siapkanPilihan();
     gambarLive();
   } catch (e) {
@@ -136,7 +136,8 @@ function gambarLive() {
   let terisi = 0, kosong = [];
   $('grid').innerHTML = kelas.map(nama => {
     let warna = 'abu', isi = 'Tidak ada jam pelajaran';
-    if (sekarang && !/^\d+$/.test(sekarang.jamKe)) isi = 'Waktu Istirahat / Kegiatan Lain';
+    if (data.libur) isi = '<b style="font-size:22px">LIBUR</b><br>' + esc(data.libur);
+    else if (sekarang && !/^\d+$/.test(sekarang.jamKe)) isi = 'Waktu Istirahat / Kegiatan Lain';
     else if (sekarang) {
       const p = sekarang.pelajaran[nama] || {};
       const a = data.absenHariIni.find(x => x.namaKelas === nama && x.jamKe === sekarang.jamKe);
@@ -157,7 +158,7 @@ function gambarLive() {
     }
     return '<div class="kartu ' + warna + '"><h3>' + esc(nama) + '</h3><div>' + isi + '</div></div>';
   }).join('');
-  $('status').textContent = !sekarang ? 'Sedang di luar jam pelajaran / KBM.' :
+  $('status').textContent = data.libur ? 'Libur: ' + data.libur : !sekarang ? 'Sedang di luar jam pelajaran / KBM.' :
     (/^\d+$/.test(sekarang.jamKe) ? 'Jam Ke-' + sekarang.jamKe + ' | Terisi: ' + terisi + ' | Kosong: ' + kosong.length +
       (kosong.length ? ' (Segera cek: ' + kosong.join(', ') + ')' : '') : 'Istirahat / Kegiatan Lain');
 }
@@ -203,6 +204,11 @@ function gambarLaporan() {
   if (!laporan) return;
   const pilih = $('lap-kelas').value;
   const list = laporan.kelas.filter(k => !pilih || k.nama === pilih);
+  // Hari libur tanpa satu pun absen: tampilkan keterangan, bukan daftar "Tidak Absen"
+  if (laporan.libur && !laporan.kelas.some(k => k.baris.some(b => b.hadir))) {
+    $('isi-laporan').innerHTML = '<div class="lembar"><b>Libur</b>: ' + esc(laporan.libur) + ' (' + esc(laporan.label) + ')</div>';
+    return;
+  }
   if (!list.length) { $('isi-laporan').innerHTML = '<div class="lembar">Tidak ada jadwal pada tanggal ini.</div>'; return; }
   $('isi-laporan').innerHTML = list.map(k => {
     const baris = k.baris.map(b => {
