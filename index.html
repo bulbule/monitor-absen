@@ -1,58 +1,265 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Monitor Absen Guru MBS</title>
-    <!-- Auto redirect instan via Meta Refresh -->
-    <meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbwY3KF7A166kMkRCmvI8TkuggzgbVvLpBaA18jDr2x-aWGtf213iIIGq-MHYQz-BxW3wA/exec">
-    
-    <script>
-        // Auto redirect backup via JavaScript
-        window.location.replace("https://script.google.com/macros/s/AKfycbwY3KF7A166kMkRCmvI8TkuggzgbVvLpBaA18jDr2x-aWGtf213iIIGq-MHYQz-BxW3wA/exec");
-    </script>
-
-    <style>
-        body {
-            background-color: #002B66;
-            color: #FFFFFF;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            text-align: center;
-        }
-        .loader {
-            border: 4px solid rgba(255, 255, 255, 0.2);
-            border-top: 4px solid #FFFFFF;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin-bottom: 20px;
-        }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        h2 {
-            font-size: 20px;
-            font-weight: 600;
-            margin: 0 0 8px 0;
-        }
-        p {
-            font-size: 14px;
-            color: #93C5FD;
-            margin: 0;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitor Absen Guru MBS</title>
+<link rel="icon" href="logo.png">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #eef2f5; margin: 0; padding: 16px; color: #2c3e50; }
+  header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: #fff; border-radius: 12px; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  header h1 { margin: 0; font-size: 21px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: .9; }
+  #jam { font-size: 30px; font-weight: bold; color: #f1c40f; text-align: right; }
+  #tgl { font-size: 13px; text-align: right; }
+  nav { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
+  nav button, .btn { border: 0; border-radius: 20px; padding: 9px 18px; font-weight: 600; cursor: pointer; background: #fff; color: #1e3c72; }
+  nav button.aktif, .btn { background: #1e3c72; color: #fff; }
+  .info { background: #fff; border-left: 5px solid #3498db; border-radius: 8px; padding: 12px; text-align: center; font-weight: bold; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
+  .kartu { border-radius: 12px; padding: 16px; text-align: center; min-height: 130px; box-shadow: 0 5px 15px rgba(0,0,0,.08); display: flex; flex-direction: column; justify-content: center; font-size: 14px; }
+  .kartu h3 { margin: 0 0 8px; }
+  .abu { background: #ecf0f1; color: #7f8c8d; }
+  .biru { background: #2980b9; color: #fff; }
+  .kuning { background: #f1c40f; color: #2c3e50; }
+  .hijau { background: #27ae60; color: #fff; }
+  .merah { background: #c0392b; color: #fff; }
+  .kartu button { margin-top: 10px; border: 0; border-radius: 20px; padding: 7px 14px; cursor: pointer; font-weight: bold; }
+  .filter { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; background: #fff; padding: 12px; border-radius: 10px; }
+  .filter label { font-size: 12px; font-weight: bold; display: block; margin-bottom: 4px; }
+  select, input[type=date] { padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
+  .lembar { background: #fff; border-radius: 10px; padding: 16px; margin-top: 14px; overflow-x: auto; }
+  .kop { display: flex; align-items: center; justify-content: center; gap: 14px; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 8px; text-align: center; }
+  .kop img { height: 52px; }
+  .kop b { display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 700px; }
+  th, td { border: 1px solid #555; padding: 5px 6px; text-align: center; }
+  th { background: #d1d5db; }
+  td img { height: 62px; cursor: pointer; }
+  .ket { display: block; font-size: 11px; color: #b45309; }
+  .alpa { color: #c0392b; }
+  .ttd { display: flex; justify-content: space-between; margin-top: 18px; font-size: 12px; text-align: center; }
+  .ttd div { width: 40%; }
+  .ttd .garis { margin-top: 46px; }
+  #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 9; align-items: center; justify-content: center; }
+  #modal img { max-width: 90%; max-height: 90%; border-radius: 10px; }
+  .sembunyi { display: none; }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    body { background: #fff; padding: 0; }
+    header, nav, .filter, .info, #modal { display: none !important; }
+    .lembar { margin: 0; padding: 0; overflow: visible; page-break-after: always; }
+    table { min-width: 0; font-size: 10px; }
+    th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
 </head>
 <body>
-    <div class="loader"></div>
-    <h2>Mengalihkan ke Dashboard Monitor...</h2>
-    <p>Mohon tunggu sebentar</p>
+<header>
+  <div><h1>SISTEM MONITORING ABSEN GURU</h1><p>MALIKA ISLAMIC BOARDING SCHOOL</p><p id="piket"></p></div>
+  <div><div id="tgl"></div><div id="jam">00:00:00</div></div>
+</header>
+<nav>
+  <button data-hal="live" class="aktif">Monitor Kelas (Live)</button>
+  <button data-hal="jadwal">Jadwal Pelajaran</button>
+  <button data-hal="laporan">Laporan Harian</button>
+</nav>
+
+<section id="live">
+  <div class="info" id="status">Memuat data...</div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="jadwal" class="sembunyi">
+  <div class="filter">
+    <div><label>Hari</label><select id="pilih-hari"></select></div>
+    <div><label>Kelas</label><select id="pilih-kelas"></select></div>
+  </div>
+  <div class="lembar" id="tabel-jadwal">Memuat...</div>
+</section>
+
+<section id="laporan" class="sembunyi">
+  <div class="filter">
+    <div><label>Tanggal (bulan ini)</label><input type="date" id="lap-tanggal"></div>
+    <div><label>Kelas</label><select id="lap-kelas"><option value="">Semua kelas</option></select></div>
+    <button class="btn" id="btn-muat">Muat ulang</button>
+    <button class="btn" id="btn-cetak">Cetak / Simpan PDF</button>
+  </div>
+  <div id="isi-laporan"></div>
+</section>
+
+<div id="modal"><img id="foto-besar" alt="Selfie"></div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzk-3OcGM9DTUOar7_hryYJl1DQE_vB-YfddP4ben9ZMAHkoFEZRTL_TdbcBw3gpzE6RA/exec';
+const HARI = ['SENIN','SELASA','RABU','KAMIS',"JUM'AT"];
+let data = null, laporan = null, halaman = 'live';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const idFoto = url => (String(url).match(/[-\w]{25,}/) || [''])[0];
+const thumb = (url, w) => idFoto(url) ? 'https://drive.google.com/thumbnail?id=' + idFoto(url) + '&sz=w' + w : '';
+const tglLokal = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+async function ambil(params) {
+  const res = await fetch(API + '?' + params + '&_t=' + Date.now());
+  const json = await res.json();
+  if (json.status === 'error') throw new Error(json.message);
+  return json;
+}
+
+let sedangMuat = false;
+async function muatData() {
+  if (sedangMuat) return;
+  sedangMuat = true;
+  try {
+    const pertama = !data;
+    data = await ambil('action=getInitData');
+    $('piket').textContent = data.piketHariIni.length ? 'Piket hari ini: ' + data.piketHariIni.join(', ') : '';
+    if (pertama) siapkanPilihan();
+    gambarLive();
+  } catch (e) {
+    $('status').textContent = 'Gagal memuat data: ' + e.message;
+  }
+  sedangMuat = false;
+}
+
+function menit(t) { const [j, m] = t.split(':').map(Number); return j * 60 + m; }
+
+function gambarLive() {
+  if (!data) return;
+  const now = new Date();
+  const m = now.getHours() * 60 + now.getMinutes();
+  const sekarang = data.jadwalHariIni.find(j => m >= menit(j.mulai) && m <= menit(j.selesai));
+  const contoh = Object.values(data.jadwalFull).find(x => x.length);
+  const kelas = contoh ? Object.keys(contoh[0].pelajaran) : [];
+  let terisi = 0, kosong = [];
+  $('grid').innerHTML = kelas.map(nama => {
+    let warna = 'abu', isi = 'Tidak ada jam pelajaran';
+    if (sekarang && !/^\d+$/.test(sekarang.jamKe)) isi = 'Waktu Istirahat / Kegiatan Lain';
+    else if (sekarang) {
+      const p = sekarang.pelajaran[nama] || {};
+      const a = data.absenHariIni.find(x => x.namaKelas === nama && x.jamKe === sekarang.jamKe);
+      const telat = m - menit(sekarang.mulai);
+      const info = '<br><b>' + esc(p.namaGuru) + '</b><br><small>Mapel: ' + esc(p.kodeMapel) + '</small>';
+      if (!p.kodeMapel) isi = 'Jam Kosong';
+      else if (a) {
+        warna = 'hijau'; terisi++;
+        const ganti = a.kodeGuru !== p.kodeGuru;
+        isi = 'Mapel: ' + esc(a.mapel) + '<br><b style="font-size:17px">' + esc(a.namaGuru) + '</b>' +
+          (ganti ? '<br><small>Pengganti / Piket</small>' : '') +
+          (a.materi ? '<br><small>Materi: ' + esc(a.materi) + '</small>' : '') +
+          (idFoto(a.foto) ? '<br><button data-foto="' + esc(a.foto) + '">Lihat Selfie</button>' : '');
+      }
+      else if (telat <= 10) { warna = 'biru'; isi = 'Menunggu guru' + info; }
+      else if (telat <= 15) { warna = 'kuning'; isi = 'Guru belum absen!' + info; }
+      else { warna = 'merah'; kosong.push(nama); isi = 'KOSONG! Infokan Piket.' + info; }
+    }
+    return '<div class="kartu ' + warna + '"><h3>' + esc(nama) + '</h3><div>' + isi + '</div></div>';
+  }).join('');
+  $('status').textContent = !sekarang ? 'Sedang di luar jam pelajaran / KBM.' :
+    (/^\d+$/.test(sekarang.jamKe) ? 'Jam Ke-' + sekarang.jamKe + ' | Terisi: ' + terisi + ' | Kosong: ' + kosong.length +
+      (kosong.length ? ' (Segera cek: ' + kosong.join(', ') + ')' : '') : 'Istirahat / Kegiatan Lain');
+}
+
+function siapkanPilihan() {
+  $('pilih-hari').innerHTML = HARI.map(h => '<option>' + h + '</option>').join('');
+  const hariIni = HARI[new Date().getDay() - 1];
+  if (hariIni) $('pilih-hari').value = hariIni;
+  const contoh = Object.values(data.jadwalFull).find(x => x.length);
+  const opsi = (contoh ? Object.keys(contoh[0].pelajaran) : []).map(k => '<option>' + esc(k) + '</option>').join('');
+  $('pilih-kelas').innerHTML = opsi;
+  $('lap-kelas').insertAdjacentHTML('beforeend', opsi);
+  gambarJadwal();
+}
+
+function gambarJadwal() {
+  if (!data) return;
+  const kelas = $('pilih-kelas').value;
+  const baris = (data.jadwalFull[$('pilih-hari').value] || []).map(j => {
+    const waktu = esc(j.mulai + ' - ' + j.selesai);
+    if (!/^\d+$/.test(j.jamKe)) return '<tr><td></td><td>' + waktu + '</td><td colspan="2"><i>Istirahat / Kegiatan</i></td></tr>';
+    const p = j.pelajaran[kelas] || {};
+    return '<tr><td>' + esc(j.jamKe) + '</td><td>' + waktu + '</td><td>' + esc(p.kodeMapel || '-') + '</td><td>' + esc(p.namaGuru || '-') + '</td></tr>';
+  }).join('');
+  $('tabel-jadwal').innerHTML = '<table><tr><th>Jam Ke</th><th>Waktu</th><th>Mapel</th><th>Nama Guru</th></tr>' + baris + '</table>';
+}
+
+async function muatLaporan(diam) {
+  const tanggal = $('lap-tanggal').value;
+  if (!tanggal) return;
+  if (!diam) $('isi-laporan').innerHTML = '<div class="lembar">Memuat laporan...</div>';
+  try {
+    const hasil = await ambil('action=getLaporan&tanggal=' + tanggal);
+    if (tanggal !== $('lap-tanggal').value) return;
+    laporan = hasil;
+    gambarLaporan();
+  } catch (e) {
+    if (!diam) $('isi-laporan').innerHTML = '<div class="lembar">Gagal memuat: ' + esc(e.message) + '</div>';
+  }
+}
+
+function gambarLaporan() {
+  if (!laporan) return;
+  const pilih = $('lap-kelas').value;
+  const list = laporan.kelas.filter(k => !pilih || k.nama === pilih);
+  if (!list.length) { $('isi-laporan').innerHTML = '<div class="lembar">Tidak ada jadwal pada tanggal ini.</div>'; return; }
+  $('isi-laporan').innerHTML = list.map(k => {
+    const baris = k.baris.map(b => {
+      if (b.istirahat) return '<tr><td colspan="8"><i>istirahat</i></td></tr>';
+      const nama = b.hadir
+        ? esc(b.namaGuru) + (b.keterangan === 'Mengajar' ? '' : '<span class="ket">' + esc(b.keterangan) + '</span>')
+        : esc(b.guruJadwal) + '<span class="ket alpa">' + esc(b.keterangan) + '</span>';
+      const foto = idFoto(b.foto) ? '<img loading="lazy" src="' + thumb(b.foto, 200) + '" data-foto="' + esc(b.foto) + '" alt="selfie">' : '-';
+      return '<tr><td>' + esc(b.jamKe) + '</td><td>' + esc(b.waktu) + '</td><td>' + esc(b.mapel) + '</td><td>' + nama +
+        '</td><td>' + esc(b.waktuHadir) + '</td><td>' + foto + '</td><td>' + esc(b.materi) + '</td><td>' + esc(b.tugas) + '</td></tr>';
+    }).join('');
+    return '<div class="lembar"><div class="kop"><img src="logo.png" alt=""><div><b>LAPORAN HARIAN GURU PIKET</b>' +
+      '<small>MALIKA ISLAMIC BOARDING SCHOOL TAHUN AJARAN 2026-2027</small></div></div>' +
+      '<p>Tanggal : <b>' + esc(laporan.label) + '</b> &nbsp; Kelas : <b>KELAS ' + esc(k.nama) + '</b></p>' +
+      '<table><tr><th>Jam</th><th>Waktu</th><th>Mapel</th><th>Nama Guru</th><th>Hadir</th><th>Foto</th><th>Materi</th><th>Tugas</th></tr>' + baris + '</table>' +
+      '<div class="ttd"><div>Kepala Kurikulum<div class="garis">(________________)</div></div>' +
+      '<div>Guru Piket<div class="garis">(________________)</div>' + esc(laporan.piket.join(', ')) + '</div></div></div>';
+  }).join('');
+}
+
+document.querySelectorAll('nav button').forEach(btn => btn.onclick = () => {
+  halaman = btn.dataset.hal;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('aktif', b === btn));
+  ['live', 'jadwal', 'laporan'].forEach(id => $(id).classList.toggle('sembunyi', id !== halaman));
+  if (halaman === 'laporan') muatLaporan();
+});
+$('pilih-hari').onchange = $('pilih-kelas').onchange = gambarJadwal;
+$('lap-tanggal').onchange = () => muatLaporan();
+$('lap-kelas').onchange = gambarLaporan;
+$('btn-muat').onclick = () => muatLaporan();
+$('btn-cetak').onclick = async () => {
+  // Tunggu semua foto termuat sebelum mencetak
+  const foto = [...document.querySelectorAll('#isi-laporan img')];
+  foto.forEach(i => i.loading = 'eager');
+  await Promise.all(foto.map(i => i.complete ? 0 : new Promise(r => i.onload = i.onerror = r)));
+  window.print();
+};
+document.addEventListener('click', e => {
+  const foto = e.target.dataset.foto;
+  if (foto) { $('foto-besar').src = thumb(foto, 800); $('modal').style.display = 'flex'; }
+  else if (e.target.closest('#modal')) $('modal').style.display = 'none';
+});
+
+const hariIni = new Date();
+$('lap-tanggal').value = $('lap-tanggal').max = tglLokal(hariIni);
+$('lap-tanggal').min = tglLokal(new Date(hariIni.getFullYear(), hariIni.getMonth(), 1));
+
+setInterval(() => {
+  const now = new Date();
+  $('jam').textContent = now.toLocaleTimeString('id-ID');
+  $('tgl').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}, 1000);
+setInterval(gambarLive, 10000);
+setInterval(muatData, 20000);
+// Laporan hari ini ikut diperbarui otomatis
+setInterval(() => { if (halaman === 'laporan' && $('lap-tanggal').value === tglLokal(new Date())) muatLaporan(true); }, 60000);
+muatData();
+</script>
 </body>
 </html>
