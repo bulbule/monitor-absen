@@ -11,7 +11,7 @@
   :root { --bg: #F8FCFF; --biru: #1558D6; --navy: #002347; --teks2: #5b6b82; }
   * { box-sizing: border-box; }
   body { font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 16px; color: var(--navy); min-height: 100vh; position: relative; isolation: isolate; }
-  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  body::before { content: ""; position: fixed; inset: 0 0 -25vh 0; z-index: -1; pointer-events: none;
     background: radial-gradient(circle at 6% 4%, rgba(21,88,214,.26), transparent 36%), radial-gradient(circle at 96% 30%, rgba(21,88,214,.17), transparent 40%), radial-gradient(circle at 12% 85%, rgba(0,35,71,.13), transparent 42%), var(--bg); }
   .wadah { max-width: 1240px; margin: 0 auto; }
   button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
@@ -20,7 +20,7 @@
 
   header { border-radius: 24px; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
   .judul { display: flex; align-items: center; gap: 14px; min-width: 0; }
-  .judul img { height: 58px; width: auto; border-radius: 12px; }
+  .judul img { height: 56px; width: auto; flex: none; padding: 6px; background: #fff; border-radius: 10px; }
   header h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.3px; }
   header p { margin: 2px 0 0; font-size: 12px; color: var(--teks2); font-weight: 600; }
   .kanan { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
@@ -41,9 +41,11 @@
   .stat small { display: block; font-size: 11px; font-weight: 700; color: var(--teks2); text-transform: uppercase; letter-spacing: .6px; }
   .stat b { font-size: 26px; font-weight: 800; }
   .stat .ok b { color: #15803d; } .stat .bad b { color: #c81e1e; }
-  .cek { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
-  .cek strong { font-size: 12px; margin-right: 2px; color: #c81e1e; }
-  .cek button { border: 1px solid rgba(200,30,30,.25); background: rgba(254,226,226,.85); color: #991b1b; border-radius: 20px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .stat .tile-cek { border: 1.5px solid rgba(200,30,30,.35); background: rgba(254,226,226,.85); border-radius: 16px; padding: 10px 6px; text-align: center; cursor: pointer; }
+  .stat .tile-cek b { display: block; color: #c81e1e; line-height: 1.2; }
+  .stat .tile-cek em { display: inline-block; margin-top: 4px; font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: #c92a2a; border-radius: 20px; padding: 4px 10px; }
+  .popup li div { min-width: 0; }
+  .popup li small { display: block; font-size: 12px; font-weight: 600; color: var(--teks2); }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
   .kartu { border-radius: 20px; padding: 16px 12px; min-height: 150px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
@@ -94,7 +96,7 @@
   @media (max-width: 640px) {
     body { padding: 10px; }
     header { padding: 14px; border-radius: 20px; }
-    .judul img { height: 46px; }
+    .judul img { height: 48px; padding: 5px; }
     header h1 { font-size: 16px; }
     header p { font-size: 11px; }
     .kanan { width: 100%; justify-content: space-between; gap: 10px; }
@@ -164,6 +166,13 @@
 </div>
 
 <div id="modal" class="latar"><img id="foto-besar" alt="Selfie"></div>
+<div id="modal-cek" class="latar">
+  <div class="popup" role="dialog" aria-label="Kelas yang gurunya belum absen">
+    <h2>Belum Absen</h2>
+    <ol id="daftar-cek"></ol>
+    <button class="btn" id="tutup-cek">Tutup</button>
+  </div>
+</div>
 <div id="modal-piket" class="latar">
   <div class="popup" role="dialog" aria-label="Guru piket hari ini">
     <h2>Guru Piket Hari Ini</h2>
@@ -238,19 +247,23 @@ function gambarLive() {
       }
       else if (telat <= 10) { warna = 'biru'; label = 'Menunggu guru'; isi = info; }
       else if (telat <= 15) { warna = 'kuning'; label = 'Belum absen'; isi = info; }
-      else { warna = 'merah'; label = 'Kosong'; kosong.push({ nama, i }); isi = info + '<span class="kecil">Infokan guru piket</span>'; }
+      else { warna = 'merah'; label = 'Kosong'; kosong.push({ nama, guru: p.namaGuru, mapel: p.kodeMapel }); isi = info + '<span class="kecil">Infokan guru piket</span>'; }
     }
     return '<article class="kartu ' + warna + '" id="kls-' + i + '"><h3>' + esc(nama) + '</h3><span class="pil">' + label + '</span><div>' + isi + '</div></article>';
   }).join('');
 
   const pesan = data.libur ? 'Libur: ' + data.libur : !sekarang ? 'Sedang di luar jam pelajaran / KBM.' :
     !/^\d+$/.test(sekarang.jamKe) ? 'Istirahat / Kegiatan Lain' : '';
+  const tileKosong = '<small>Kosong</small><b>' + kosong.length + '</b>';
   $('status').innerHTML = pesan ? '<div class="pesan">' + esc(pesan) + '</div>' :
     '<div class="stat"><div><small>Jam ke</small><b>' + esc(sekarang.jamKe) + '</b></div>' +
     '<div class="ok"><small>Terisi</small><b>' + terisi + '</b></div>' +
-    '<div class="bad"><small>Kosong</small><b>' + kosong.length + '</b></div></div>' +
-    (kosong.length ? '<div class="cek"><strong>Segera cek:</strong>' +
-      kosong.map(k => '<button data-kartu="kls-' + k.i + '">' + esc(k.nama) + '</button>').join('') + '</div>' : '');
+    (kosong.length ? '<button class="tile-cek" data-cek="1">' + tileKosong + '<em>Segera cek</em></button>'
+      : '<div class="bad">' + tileKosong + '</div>') + '</div>';
+  // Daftar di popup ikut diperbarui walau sedang dibuka
+  $('daftar-cek').innerHTML = kosong.length ? kosong.map(k => '<li><div>' + esc(k.nama) +
+    '<small>' + esc(k.guru) + ' &middot; ' + esc(k.mapel) + '</small></div></li>').join('')
+    : '<li><div>Tidak ada kelas kosong saat ini</div></li>';
 }
 
 function siapkanPilihan() {
@@ -339,10 +352,11 @@ $('btn-cetak').onclick = async () => {
 $('btn-piket').onclick = () => $('modal-piket').style.display = 'flex';
 $('tutup-piket').onclick = () => $('modal-piket').style.display = 'none';
 $('modal-piket').onclick = e => { if (e.target === $('modal-piket')) $('modal-piket').style.display = 'none'; };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('modal').style.display = $('modal-piket').style.display = 'none'; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('modal').style.display = $('modal-piket').style.display = $('modal-cek').style.display = 'none'; });
+$('tutup-cek').onclick = () => $('modal-cek').style.display = 'none';
+$('modal-cek').onclick = e => { if (e.target === $('modal-cek')) $('modal-cek').style.display = 'none'; };
 document.addEventListener('click', e => {
-  const kartu = e.target.dataset.kartu;
-  if (kartu) $(kartu).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (e.target.closest('[data-cek]')) $('modal-cek').style.display = 'flex';
   const foto = e.target.dataset.foto;
   if (foto) { $('foto-besar').src = thumb(foto, 800); $('modal').style.display = 'flex'; }
   else if (e.target.closest('#modal')) $('modal').style.display = 'none';
